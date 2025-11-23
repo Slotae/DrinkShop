@@ -1,0 +1,8 @@
+{
+  "solution": {
+    "path": "DrinkShop.slnx",
+    "projects": [
+      "DrinkShop\\DrinkShop.csproj"
+    ]
+  }
+}

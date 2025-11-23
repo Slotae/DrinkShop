@@ -1,0 +1,79 @@
+﻿<h2 class="theme-accent">ตะกร้าของฉัน</h2>
+
+<div id="cartArea"></div>
+
+<button class="btn btn-danger mt-3" onclick="clearCart()">ล้างตะกร้า</button>
+
+@section Scripts {
+    <script>
+
+        function renderCart() {
+            let cart = JSON.parse(localStorage.getItem("drink_cart") || "[]");
+            let area = document.getElementById("cartArea");
+
+            if (cart.length === 0) {
+                area.innerHTML = `<div class="alert alert-info">ยังไม่มีสินค้าในตะกร้า</div>`;
+                return;
+            }
+
+            let html = "";
+            let grand = 0;
+
+            cart.forEach((it, i) => {
+
+                let imageSrc = it.image || it.imagePath;
+
+                // คำนวณ topping
+                let toppingPrice = it.toppings.reduce((s, t) => s + t.price, 0);
+
+                // คำนวณ subtotal
+                let subtotal = (it.price + toppingPrice) * it.quantity;
+                grand += subtotal;
+
+                // แสดง topping 
+                let toppingList = it.toppings.length > 0
+                    ? it.toppings.map(t => `${t.name} (+${t.price})`).join(", ")
+                    : "ไม่มี";
+
+                html += `
+                <div class="card p-3 mb-3">
+
+                    <div class="d-flex align-items-center">
+                        <img src="${imageSrc}"
+                             style="width:80px;height:80px;object-fit:cover;border-radius:6px;margin-right:12px;" />
+
+                        <div>
+                            <div><strong>${it.name}</strong></div>
+                            <div>จำนวน: ${it.quantity}</div>
+                            <div>ท็อปปิ้ง: ${toppingList}</div>
+                            <div>ราคา/แก้ว: ${it.price + toppingPrice} บาท</div>
+                            <div>รวม: <strong>${subtotal}</strong> บาท</div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-sm btn-danger mt-2 w-100"
+                            onclick="removeItem(${i})">ลบ</button>
+                </div>`;
+            });
+
+            html += `<h4 class="mt-3">ยอดรวมทั้งหมด: <strong>${grand}</strong> บาท</h4>`;
+            area.innerHTML = html;
+        }
+
+        function removeItem(i) {
+            let cart = JSON.parse(localStorage.getItem("drink_cart") || "[]");
+            cart.splice(i, 1);
+            localStorage.setItem("drink_cart", JSON.stringify(cart));
+            renderCart();
+            window.dispatchEvent(new Event("storage"));
+        }
+
+        function clearCart() {
+            localStorage.removeItem("drink_cart");
+            renderCart();
+            window.dispatchEvent(new Event("storage"));
+        }
+
+        renderCart();
+    </script>
+}

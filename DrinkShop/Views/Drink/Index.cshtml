@@ -1,0 +1,55 @@
+﻿@model List<DrinkShop.Models.Drink>
+
+<h2 class="theme-accent mb-4">เมนูเครื่องดื่ม</h2>
+
+<div class="row">
+    @foreach (var drink in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                <img src="@drink.ImagePath" class="card-img-top" style="height:220px; object-fit:cover;" />
+
+                <div class="card-body d-flex flex-column">
+                    <h5>@drink.Name</h5>
+                    <p>ราคา: <strong>@drink.Price</strong> บาท</p>
+
+                    <div class="mt-auto">
+                        <a href="/Drink/Details/@drink.Id" class="btn btn-outline-primary btn-sm">เพิ่มท็อปปิ้ง</a>
+
+                        <button class="btn btn-primary btn-sm"
+                                onclick="addToCart({
+                                id: @drink.Id,
+                                name: '@drink.Name',
+                                price: @drink.Price,
+                                image: '@drink.ImagePath',
+                                quantity: 1,
+                                toppings: []
+                            })">
+                             ใส่ตะกร้า
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function addToCart(item) {
+            let cart = JSON.parse(localStorage.getItem("drink_cart") || "[]");
+
+            let exist = cart.find(x => x.id === item.id &&
+                                       JSON.stringify(x.toppings) === JSON.stringify(item.toppings));
+
+            if (exist) exist.quantity++;
+            else cart.push(item);
+
+            localStorage.setItem("drink_cart", JSON.stringify(cart));
+            window.dispatchEvent(new Event("storage"));
+            alert(item.name + " เพิ่มลงตะกร้าแล้ว");
+        }
+    </script>
+}
